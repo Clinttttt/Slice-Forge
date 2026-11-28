@@ -1,9 +1,10 @@
 # SliceForge
 
-[![CI](https://img.shields.io/github/actions/workflow/status/Clinttttt/Slice-Forge/ci.yml?branch=main&label=CI)](https://github.com/Clinttttt/Slice-Forge/actions/workflows/ci.yml)
-[![NuGet: SliceForge.Core](https://img.shields.io/nuget/vpre/SliceForge.Core?label=NuGet)](https://www.nuget.org/packages/SliceForge.Core)
+<!-- shortcut: downloads badge is a static floor (shields cannot sum packages); raise it when the NuGet profile total passes the next step. -->
+[![NuGet version](https://img.shields.io/nuget/vpre/SliceForge.Core?label=nuget&color=512BD4)](https://www.nuget.org/packages/SliceForge.Core)
+[![NuGet downloads across 7 packages: 1.7k+](https://img.shields.io/badge/downloads-1.7k%2B-512BD4)](https://www.nuget.org/profiles/Clint)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/Clinttttt/Slice-Forge/blob/main/LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-512BD4)](https://github.com/Clinttttt/Slice-Forge/blob/main/LICENSE)
 
 SliceForge helps .NET developers build ASP.NET Core APIs one feature at a time. Each feature keeps its endpoint, command or query, and handler together. Teams can start with a working API template or adopt individual packages in an existing application.
 
