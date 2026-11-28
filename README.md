@@ -1,188 +1,67 @@
 # SliceForge
 
-SliceForge is a composable Vertical Slice toolkit for modern .NET applications.
-It provides Result-based application flows, explicit command/query dispatch,
-validation, ASP.NET Core integration, observability, project templates, and CLI
-tooling without requiring MediatR. The latest public NuGet release remains
-`0.1.0-preview.3`, targeting .NET 10. This checkout is being prepared as an
-unpublished, coordinated `0.1.0-preview.4` candidate; APIs and package
-boundaries may still evolve before a stable release.
+[![CI](https://img.shields.io/github/actions/workflow/status/Clinttttt/Slice-Forge/ci.yml?branch=main&label=CI)](https://github.com/Clinttttt/Slice-Forge/actions/workflows/ci.yml)
+[![NuGet: SliceForge.Core](https://img.shields.io/nuget/vpre/SliceForge.Core?label=NuGet)](https://www.nuget.org/packages/SliceForge.Core)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/Clinttttt/Slice-Forge/blob/main/LICENSE)
 
-**Candidate compatibility:** the current template source uses handler and
-validator discovery APIs that are not present in the published `preview.3`
-library binaries. Its package pins now target the local `preview.4` candidate.
-Package validation rebuilds the seven packages and maps `SliceForge.*` IDs to
-that local feed. The candidate is not available from NuGet.org and must ship
-only as a coordinated release containing those APIs.
+SliceForge helps .NET developers build ASP.NET Core APIs one feature at a time. Each feature keeps its endpoint, command or query, and handler together. Teams can start with a working API template or adopt individual packages in an existing application.
+
+SliceForge targets .NET 10 and is in preview. The current release is `0.1.0-preview.4`, and public APIs may change before 1.0. It does not depend on MediatR or any other mediator library.
+
+## Quickstart
+
+With the .NET 10 SDK installed, create an API from the published preview template and run its HTTP tests:
+
+```shell
+dotnet new install SliceForge.Templates@0.1.0-preview.4
+dotnet new sliceforge-api -n DispatchFlow -o DispatchFlow
+cd DispatchFlow
+dotnet test DispatchFlow.slnx
+dotnet run --project src/DispatchFlow.Api
+```
+
+Open `/examples` at the address printed by the API. The generated project includes a GET query and a greeting command. Follow either endpoint into its handler to see a complete slice.
+
+Validation and observability are enabled by default. To choose them independently, pass `--UseValidation false` or `--UseObservability false` to `dotnet new sliceforge-api`.
 
 ## Packages
 
-| Package | Responsibility |
-|---|---|
-| `SliceForge.Core` | Framework-independent results, errors, and messaging contracts. |
-| `SliceForge.Runtime` | Exact command/query routing, explicit registration, and optional startup discovery from a supplied assembly. |
-| `SliceForge.Validation` | Optional FluentValidation sender decorator. |
-| `SliceForge.AspNetCore` | Expected Result-to-HTTP mapping; success responses remain application-owned. |
-| `SliceForge.Observability` | Optional .NET logging, activity, and metrics instrumentation. |
-| `SliceForge.Templates` | A `dotnet new` template for a .NET 10 Minimal API consumer. |
-| `SliceForge.Tool` | A .NET global tool for creating applications from the template and checking the local environment. |
+| Package | Use it to | Downloads |
+| --- | --- | --- |
+| [SliceForge.Core](https://www.nuget.org/packages/SliceForge.Core) | Model commands, queries, results, and errors independently of ASP.NET Core. | ![SliceForge.Core downloads](https://img.shields.io/nuget/dt/SliceForge.Core) |
+| [SliceForge.Runtime](https://www.nuget.org/packages/SliceForge.Runtime) | Dispatch messages to handlers registered explicitly or discovered at startup. | ![SliceForge.Runtime downloads](https://img.shields.io/nuget/dt/SliceForge.Runtime) |
+| [SliceForge.AspNetCore](https://www.nuget.org/packages/SliceForge.AspNetCore) | Map result failures to HTTP responses and supply your own success response. | ![SliceForge.AspNetCore downloads](https://img.shields.io/nuget/dt/SliceForge.AspNetCore) |
+| [SliceForge.Validation](https://www.nuget.org/packages/SliceForge.Validation) | Run FluentValidation rules before a message reaches its handler. | ![SliceForge.Validation downloads](https://img.shields.io/nuget/dt/SliceForge.Validation) |
+| [SliceForge.Observability](https://www.nuget.org/packages/SliceForge.Observability) | Record logs, activities, and metrics for message execution. | ![SliceForge.Observability downloads](https://img.shields.io/nuget/dt/SliceForge.Observability) |
+| [SliceForge.Templates](https://www.nuget.org/packages/SliceForge.Templates) | Generate a Minimal API and its tests with `dotnet new`. | ![SliceForge.Templates downloads](https://img.shields.io/nuget/dt/SliceForge.Templates) |
+| [SliceForge.Tool](https://www.nuget.org/packages/SliceForge.Tool) | Select template options interactively and check the local SDK and template installation. | ![SliceForge.Tool downloads](https://img.shields.io/nuget/dt/SliceForge.Tool) |
 
-The following installs are for the currently published `preview.3` packages.
-Install only the capabilities your application uses:
+To add SliceForge to an existing ASP.NET Core project, install dispatch and HTTP mapping. Runtime brings in the Core contracts. Add Validation or Observability only when you need them.
 
-```powershell
-dotnet add package SliceForge.Core --version 0.1.0-preview.3
-dotnet add package SliceForge.Runtime --version 0.1.0-preview.3
-dotnet add package SliceForge.Validation --version 0.1.0-preview.3
-dotnet add package SliceForge.AspNetCore --version 0.1.0-preview.3
-dotnet add package SliceForge.Observability --version 0.1.0-preview.3
+```shell
+dotnet add package SliceForge.Runtime --version 0.1.0-preview.4
+dotnet add package SliceForge.AspNetCore --version 0.1.0-preview.4
 ```
 
-Core is a transitive dependency of Runtime, Validation, and AspNetCore. A direct
-Core reference is also appropriate when application code directly consumes its
-result or messaging contracts. Validation brings FluentValidation as a package
-dependency. AspNetCore references the `Microsoft.AspNetCore.App` shared
-framework; it does not bring Runtime or Validation.
+## Learn more
 
-## Composition
+- [Todos sample API](https://github.com/Clinttttt/Slice-Forge/tree/main/samples/SliceForge.Sample.Api): create, fetch, and complete todos with explicitly registered handlers and a validator. From a clone, run `dotnet run --project samples/SliceForge.Sample.Api`.
+- [Architecture guide](https://github.com/Clinttttt/Slice-Forge/blob/main/docs/architecture.md): package boundaries, handler registration, and execution order.
+- [Design decisions](https://github.com/Clinttttt/Slice-Forge/tree/main/docs/decisions): the recorded reasoning behind each design choice.
+- [Roadmap](https://github.com/Clinttttt/Slice-Forge/blob/main/docs/roadmap.md): planned and in-progress work.
 
-Feature-specific registration is SliceForge's current composition mechanism;
-there is intentionally no umbrella options/configuration API. Register Runtime
-first, then handlers and validators, then decorators in the desired outer-to-inner
-order:
+## Build from source
 
-```csharp
-builder.Services.AddSliceForgeRuntime();
-var applicationAssembly = typeof(ApplicationAssemblyMarker).Assembly;
-builder.Services.AddSliceForgeHandlersFromAssembly(applicationAssembly);
-builder.Services.AddSliceForgeValidatorsFromAssembly(applicationAssembly);
-builder.Services.AddSliceForgeValidation();
-builder.Services.AddSliceForgeObservability();
-```
+From the repository root:
 
-The resulting sender order is Observability → Validation → Runtime → handler.
-Handlers may instead be registered individually with the existing explicit
-methods. Assembly discovery is opt-in, scans only the supplied assembly during
-registration, and does not change exact concrete-message routing. Validator
-discovery is a separate opt-in API over the same caller-supplied assembly; it
-scans closed `IValidator<TMessage>` contracts at registration time only.
-Discovered validators are ordered by fully qualified type name per message and
-appended at the point discovery is registered, so explicit registrations before
-or after discovery retain their relative order. Explicit validator registration
-remains supported. Neither scanner discovers endpoints or scans at request time.
-
-Define the marker type in the application assembly that contains the handlers
-you want Runtime to discover:
-
-```csharp
-public sealed class ApplicationAssemblyMarker { }
-```
-
-ASP.NET endpoints and success responses are application-owned. The AspNetCore
-package's `ToHttpResult` maps expected errors, while the success callback can
-return `Created`, `Ok`, or `NoContent` as the application requires. Consumers
-configure `AddProblemDetails()` and `UseExceptionHandler()` directly. HTTP 500
-is reserved for unexpected exceptions.
-
-Observability uses built-in .NET instrumentation and Logging abstractions without
-an OpenTelemetry dependency. Consumers own `service.name`, sampling, exporters,
-and telemetry backends.
-
-The packages are licensed under Apache-2.0. The CLI and template are preview
-tools; expanded diagnostics remain future work. The development template
-includes Core, Runtime, and AspNetCore by default, with optional Validation and
-Observability package references selected at generation time.
-
-## Install the CLI (preview)
-
-Install the .NET global tool and use its compact root screen or commands:
-
-The published `preview.3` CLI does not include the capability wizard or flags.
-The following candidate commands are for use after the coordinated `preview.4`
-release is published; that release has not happened.
-
-```powershell
-dotnet tool install --global SliceForge.Tool --version 0.1.0-preview.4
-sliceforge
-sliceforge new -n DispatchFlow
-sliceforge new -n DispatchFlow --validation --observability
-sliceforge new -n DispatchFlow --no-validation --observability
-sliceforge new -n DispatchFlow --non-interactive
-sliceforge doctor
-```
-
-The CLI delegates generation to `dotnet new sliceforge-api`; it does not own or
-duplicate generated application architecture. On an interactive terminal,
-`new` asks whether to include Validation and Observability, shows the resulting
-package selection, then asks for confirmation before checking or generating the
-template. Both capabilities default to enabled. `--validation` /
-`--no-validation` and `--observability` / `--no-observability` choose them
-independently; a supplied capability flag skips the wizard, and conflicting
-positive/negative flags are rejected. `--non-interactive` disables all prompts
-and requires a name. Redirected input also skips prompts and uses template
-defaults unless capability flags are supplied. The CLI forwards choices to the
-native template parameters; it never edits generated files itself. If a
-template is missing, installation is asked only when prompting is allowed.
-`doctor` checks for an installed SDK, a .NET 10 SDK, and the installed template;
-it does not install or restore anything.
-
-These capability questions and flags are implemented in the local
-`preview.4` candidate, not in the published `preview.3` CLI. The published
-libraries also predate the discovery APIs used by the candidate template.
-
-## Generate an application (preview)
-
-The currently published `preview.3` template can be installed with:
-
-```powershell
-dotnet new install SliceForge.Templates@0.1.0-preview.3
-dotnet new sliceforge-api -n DispatchFlow
-```
-
-The updated candidate template and its generated `preview.4` package pins are
-not available from NuGet.org yet. After the coordinated release, install it
-and create a consumer application with:
-
-```powershell
-dotnet new install SliceForge.Templates@0.1.0-preview.4
-dotnet new sliceforge-api -n DispatchFlow
-```
-
-**Candidate template options (not yet published):** `UseValidation` and
-`UseObservability` are independent boolean options, each enabled by default.
-For a minimal API without either optional capability:
-
-```powershell
-dotnet new sliceforge-api -n DispatchFlow --UseValidation false --UseObservability false
-```
-
-Each `false` removes its package reference and central package pin, namespace
-import, and DI registration; disabling Validation also removes its direct
-FluentValidation dependency, generated validator source, and switches the
-generated HTTP test to demonstrate that no automatic name validation occurs.
-The always-on baseline is Core, Runtime, and AspNetCore. Enabling Validation adds pre-handler input rules; disabling it
-does **not** provide alternative request validation or change domain invariants.
-Observability remains optional and does not automatically configure a telemetry
-exporter. All four combinations are exercised by isolated generated-app tests.
-
-The direct template workflow remains available without the CLI. The generated
-solution and projects use `DispatchFlow` as their identity and include a small,
-removable GET query slice and a greeting command slice. An application-owned
-assembly marker enables startup-only handler discovery and, when selected,
-validator discovery; endpoints remain mapped explicitly. Package references
-point to NuGet, not repository projects, and the generated API has no CLI
-dependency. Both optional capabilities are enabled by default. The current CLI
-source can select either independently; selection controls template-owned
-packages, registrations, and validator files. A generation with neither
-capability contains only Core, Runtime, and AspNetCore.
-
-## Build and test
-
-```powershell
+```shell
 dotnet restore
 dotnet format --verify-no-changes
 dotnet build SliceForge.slnx -c Release
 dotnet test SliceForge.slnx -c Release
 ```
 
-The repository targets .NET 10 and treats compiler and analyzer warnings as errors.
+## License
+
+SliceForge is licensed under the [Apache License 2.0](https://github.com/Clinttttt/Slice-Forge/blob/main/LICENSE).
